@@ -1,0 +1,414 @@
+[
+  {
+    "type": "matrix",
+    "object_id": "合成矩阵",
+    "event_id": "matrix-合成矩阵-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "cells": {
+        "3,0,0,北,开放": 20,
+        "3,1,0,北,开放": 16,
+        "3,2,0,北,开放": 0,
+        "3,3,0,北,开放": 16,
+        "3,10,0,北,开放": 0,
+        "3,0,0,北,遮光": 20,
+        "3,1,0,北,遮光": 16,
+        "3,2,0,北,遮光": 0,
+        "3,3,0,北,遮光": 4,
+        "3,10,0,北,遮光": 0,
+        "4,0,0,北,开放": 8,
+        "4,1,0,北,开放": 8,
+        "4,2,0,北,开放": 0,
+        "4,3,0,北,开放": 0,
+        "4,10,0,北,开放": 0,
+        "5,0,0,北,开放": 0,
+        "5,1,0,北,开放": 0,
+        "5,2,0,北,开放": 0,
+        "5,3,0,北,开放": 0,
+        "5,10,0,北,开放": 20
+      }
+    }
+  },
+  {
+    "type": "lamp",
+    "object_id": "A",
+    "event_id": "lamp-A-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "generation": 1,
+      "matrix": "合成矩阵",
+      "xy": [
+        0,
+        0
+      ],
+      "height": 3,
+      "direction": "北",
+      "shield": "开放",
+      "levels": [
+        250,
+        500,
+        750,
+        1000
+      ]
+    }
+  },
+  {
+    "type": "lamp",
+    "object_id": "B",
+    "event_id": "lamp-B-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "generation": 1,
+      "matrix": "合成矩阵",
+      "xy": [
+        0,
+        0
+      ],
+      "height": 4,
+      "direction": "北",
+      "shield": "开放",
+      "levels": [
+        250,
+        500,
+        750,
+        1000
+      ]
+    }
+  },
+  {
+    "type": "lamp",
+    "object_id": "C",
+    "event_id": "lamp-C-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "generation": 1,
+      "matrix": "合成矩阵",
+      "xy": [
+        0,
+        0
+      ],
+      "height": 5,
+      "direction": "北",
+      "shield": "开放",
+      "levels": [
+        250,
+        500,
+        750,
+        1000
+      ]
+    }
+  },
+  {
+    "type": "run",
+    "object_id": "A",
+    "event_id": "run-A-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "config": "A@1",
+      "generation": 1,
+      "level": 500
+    }
+  },
+  {
+    "type": "run",
+    "object_id": "B",
+    "event_id": "run-B-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "config": "B@1",
+      "generation": 1,
+      "level": 1000
+    }
+  },
+  {
+    "type": "run",
+    "object_id": "C",
+    "event_id": "run-C-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "config": "C@1",
+      "generation": 1,
+      "level": 1000
+    }
+  },
+  {
+    "type": "zone",
+    "object_id": "路口",
+    "event_id": "zone-路口-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "道路-1",
+    "data": {
+      "start": "2026-01-02T20:00:00+08:00",
+      "end": "2026-01-02T23:59:00+08:00",
+      "minimum": 8,
+      "uniformity": 650,
+      "junction_min": 18,
+      "dark_threshold": 4,
+      "dark_area": 1,
+      "cells": {
+        "路口": {
+          "xy": [
+            0,
+            0
+          ],
+          "kind": "交叉口",
+          "samples": [
+            [
+              0,
+              0
+            ]
+          ],
+          "forbid_dark": true
+        },
+        "人行道": {
+          "xy": [
+            1,
+            0
+          ],
+          "kind": "人行道",
+          "samples": [
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        "暗格": {
+          "xy": [
+            -1,
+            0
+          ],
+          "kind": "人行道",
+          "samples": [
+            [
+              2,
+              0
+            ]
+          ],
+          "exempt": true,
+          "allow_dark": true
+        }
+      }
+    }
+  },
+  {
+    "type": "zone",
+    "object_id": "远段",
+    "event_id": "zone-远段-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "远段-1",
+    "data": {
+      "start": "2026-01-02T20:00:00+08:00",
+      "end": "2026-01-02T23:59:00+08:00",
+      "minimum": 8,
+      "uniformity": 900,
+      "junction_min": 8,
+      "dark_threshold": 4,
+      "dark_area": 0,
+      "cells": {
+        "路段": {
+          "xy": [
+            10,
+            0
+          ],
+          "kind": "路段",
+          "samples": [
+            [
+              10,
+              0
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "type": "window",
+    "object_id": "窗一",
+    "event_id": "window-窗一-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "夜间-1",
+    "data": {
+      "start": "2026-01-02T21:00:00+08:00",
+      "end": "2026-01-02T23:00:00+08:00",
+      "direction": "东",
+      "limit": 9,
+      "samples": [
+        [
+          3,
+          0
+        ]
+      ]
+    }
+  },
+  {
+    "type": "calibration",
+    "object_id": "甲-1",
+    "event_id": "calibration-甲-1-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "start": "2026-01-02T20:00:00+08:00",
+      "end": "2026-01-02T23:59:00+08:00",
+      "instrument": "甲"
+    }
+  },
+  {
+    "type": "calibration",
+    "object_id": "乙-1",
+    "event_id": "calibration-乙-1-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "start": "2026-01-02T20:00:00+08:00",
+      "end": "2026-01-02T23:59:00+08:00",
+      "instrument": "乙"
+    }
+  },
+  {
+    "type": "measure",
+    "object_id": "远段原始",
+    "event_id": "measure-远段原始-1",
+    "at": "2026-01-02T21:01:00+08:00",
+    "expected_version": 0,
+    "rule_version": "远段-1",
+    "data": {
+      "zone": "远段",
+      "cell": "路段",
+      "calibration": "甲-1",
+      "combination": [
+        [
+          "C",
+          "C@1",
+          1000
+        ]
+      ],
+      "readings": [
+        {
+          "xy": [
+            10,
+            0
+          ],
+          "value": 20
+        }
+      ]
+    }
+  },
+  {
+    "type": "measure",
+    "object_id": "路口原始",
+    "event_id": "measure-路口原始-1",
+    "at": "2026-01-02T21:02:00+08:00",
+    "expected_version": 0,
+    "rule_version": "道路-1",
+    "data": {
+      "zone": "路口",
+      "cell": "路口",
+      "calibration": "甲-1",
+      "combination": [
+        [
+          "A",
+          "A@1",
+          500
+        ],
+        [
+          "B",
+          "B@1",
+          1000
+        ]
+      ],
+      "readings": [
+        {
+          "xy": [
+            0,
+            0
+          ],
+          "value": 18
+        },
+        {
+          "xy": [
+            99,
+            0
+          ],
+          "value": 100
+        }
+      ]
+    }
+  },
+  {
+    "type": "measure",
+    "object_id": "暗格原始",
+    "event_id": "measure-暗格原始-1",
+    "at": "2026-01-02T21:02:00+08:00",
+    "expected_version": 0,
+    "rule_version": "道路-1",
+    "data": {
+      "zone": "路口",
+      "cell": "暗格",
+      "calibration": "甲-1",
+      "combination": [],
+      "readings": [
+        {
+          "xy": [
+            2,
+            0
+          ],
+          "value": 1
+        }
+      ]
+    }
+  },
+  {
+    "type": "measure",
+    "object_id": "人行道原始",
+    "event_id": "measure-人行道原始-1",
+    "at": "2026-01-02T21:03:00+08:00",
+    "expected_version": 0,
+    "rule_version": "道路-1",
+    "data": {
+      "zone": "路口",
+      "cell": "人行道",
+      "calibration": "甲-1",
+      "combination": [
+        [
+          "A",
+          "A@1",
+          500
+        ],
+        [
+          "B",
+          "B@1",
+          1000
+        ]
+      ],
+      "readings": [
+        {
+          "xy": [
+            1,
+            0
+          ],
+          "value": 16
+        }
+      ]
+    }
+  }
+]

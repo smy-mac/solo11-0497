@@ -1,0 +1,10 @@
+[build-system]
+requires = []
+build-backend = "build_backend"
+backend-path = ["."]
+
+[project]
+name = "roadlight"
+version = "0.1.0"
+description = "道路光环境验收与住户窗面复核台"
+requires-python = ">=3.11"
