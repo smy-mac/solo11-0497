@@ -4,14 +4,15 @@ import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
-from . import complaints, lighting, survey
+from . import complaints, lighting, settlement, survey
 from .model import Conflict, InputError, dumps, integer, iso, require, text
 
 GROUPS = {**dict.fromkeys(lighting.EVENTS, '调光'), **dict.fromkeys(survey.EVENTS, '验收'),
-          **dict.fromkeys(complaints.EVENTS, '投诉')}
+          **dict.fromkeys(complaints.EVENTS, '投诉'), **dict.fromkeys(settlement.EVENTS, '结算')}
 SHARED = {'matrix', 'lamp', 'run', 'zone', 'window', 'calibration'}
 PLAN_EVENTS = {'plan', 'approve', 'dispatch', 'execute'}
 CASE_EVENTS = {'claim', 'treatment', 'close'}
+SETTLEMENT_STREAM_EVENTS = {'posting', 'review'}
 
 
 class View:
@@ -93,7 +94,8 @@ def _submit(db, event, fail):
     require(isinstance(data, dict), 'data 必须为对象')
     raw = dumps(event)
     digest = hashlib.sha256(raw.encode()).hexdigest()
-    stream = 'plan' if kind in PLAN_EVENTS else 'case' if kind in CASE_EVENTS else kind
+    stream = 'plan' if kind in PLAN_EVENTS else 'case' if kind in CASE_EVENTS \
+        else 'settlement' if kind in SETTLEMENT_STREAM_EVENTS else kind
     db.execute('BEGIN IMMEDIATE')
     try:
         previous = db.execute('SELECT digest,receipt FROM events WHERE event_id=?', (eid,)).fetchone()
@@ -109,7 +111,8 @@ def _submit(db, event, fail):
         seq = db.execute('INSERT INTO events(event_id,kind,object_id,effective,version,digest,raw) VALUES(?,?,?,?,?,?,?)',
                          (eid, stream, key, when, version + 1, digest, raw)).lastrowid
         view = View(db, when, seq)
-        module = {'调光': lighting, '验收': survey, '投诉': complaints}[GROUPS[kind]]
+        module = {'调光': lighting, '验收': survey, '投诉': complaints,
+                  '结算': settlement}[GROUPS[kind]]
         result = module.apply(view, kind, key, rule, data, version + 1)
         refresh(view, kind, key, result, fail)
         receipt = {'event_id': eid, 'seq': seq, 'version': version + 1, **result}

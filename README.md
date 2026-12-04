@@ -10,6 +10,7 @@ python3 -B -m roadlight --help
 python3 -B -m roadlight 验收 --db "$D/road.sqlite" --夹具 roadlight/fixtures/survey-normal.json
 python3 -B -m roadlight 调光 --db "$D/light.sqlite" --夹具 roadlight/fixtures/lighting-normal.json
 python3 -B -m roadlight 投诉 --db "$D/case.sqlite" --夹具 roadlight/fixtures/complaint-normal.json
+python3 -B -m roadlight 结算 --db "$D/settle.sqlite" --夹具 roadlight/fixtures/settlement.json
 python3 -B -m roadlight 演示 --db "$D/demo.sqlite"
 python3 -B -m roadlight 审计 --db "$D/demo.sqlite"
 python3 -B -m roadlight 时点 --db "$D/demo.sqlite" --业务时刻 2026-01-02T21:50:00+08:00 --截至序号 54
@@ -30,6 +31,14 @@ rm -r "$D"
 - `window` 定义独立夜间规则。`claim` 以窗面、夜间窗、配置组合和重叠时段归并在办诉称。`witness` 记录方向、校准、实际组合和读数。`treatment` 使用事件 ID 或到达序号引用已生效运行回执，复核覆盖相关道路网格与窗面。`close` 记录签收人并冻结当次道路裁定、窗面见证及规则。档位偏差或证据失信可复开，旧关闭证据仍可查询。
 
 验收和关闭均依赖实测。报告中的 `predictions` 列出取样点、配光格、灯具配置和计算过程。`时点` 把业务时刻与到达序号分别作为筛选条件，时刻归一到 UTC。调整 `--截至序号` 可以查看当时裁定与迟到证据后的结论。`acceptance_history` 和 `review_history` 保存裁定变化，`closures` 保存不可变关闭快照。审计从原始事件构建独立临时库，逐表比较事件与回执、配置和裁定投影、依赖边。
+
+## 电费结算
+
+一盏灯同时照亮多段道路，电费却按灯位出具。`结算` 入口消费四类事件：`budget` 登记批次内各服务区预算，`bill` 登记带编号的电费明细（整数分、灯位、配置、档位与左闭右开用电时段），`posting` 办理整批过账，`review` 在实档补登或校准撤回后办理复核。过账与复核共用 `settlement` 版本流，前置的配光、实档、服务区规则、实测与撤回事件仍走调光和验收入口。
+
+资格判定按结算时已收到的记录回看整个用电时段，在运行、规则或验收变化的时点切分子时段分别核对。灯位须在每个子时段以账单配置和档位实际运行；账单灯位对该服务区全部必测点的配光格须查齐，且至少一个必测点取得正贡献（显式零贡献不能建立分摊关系），逐灯取整直接复用 `lighting.predict`；每个适用规则时段都要有该规则下、采样时刻落在时段内、且在结算视角下仍可信的合格验收，校准撤回使旧实测失信后由复核排除，期末合格不能补上中途缺证。回执的 `eligibility` 给出每个服务区的资格、贡献强度与中文拒入理由。
+
+分摊先用最小费用最大流求整批合法入账金额的最大值，账单到达顺序不影响结果；在所有最优解中按固定的“贡献优先集中承付”政策取舍——每笔费用优先给贡献最强的合格道路，仅在预算受限时才拆向次强道路，贡献相同按道路标识排序。申报金额照原账保留，无法分摊的部分按笔留在 `pending` 待核款。复核不做增量修补，而是按当前事实重算整批目标分摊，再以 `冲减`、`补记` 分录落到与原过账一致的净额；原始 `过账` 分录始终保留，配合 `时点 --截至序号` 可回看任一时刻的净分摊、待核款和已发生调账，重交同一事件按幂等返回原回执。`settlement.json` 走完初次过账与两次撤回复核（净余额各 6 分、末轮 6 分转待核），`settlement-gap.json` 演示中段失去受光资格、期末恢复时整笔不能由该道路承担。
 
 ## 三条业务链路
 

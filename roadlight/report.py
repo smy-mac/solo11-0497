@@ -34,7 +34,11 @@ def timeline(db, when, seq):
             'acceptance_history': [row | {'zone': key} for key, row in view.history('acceptance')],
             'review_history': [row | {'case': key} for key, row in view.history('case_review')],
             'treatments': view.all('treatment'), 'calibrations': view.all('calibration'),
-            'withdrawals': known.all('withdrawal'), 'execution': view.all('execution')}
+            'withdrawals': known.all('withdrawal'), 'execution': view.all('execution'),
+            'budgets': view.all('budget'), 'bills': view.all('bill'),
+            'settlements': view.all('settlement'), 'allocations': view.all('allocation'),
+            'pending': view.all('pending'),
+            'entries': [row | {'entry': key} for key, row in view.history('entry')]}
 
 
 def status(db, when=None):

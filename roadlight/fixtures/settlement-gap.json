@@ -1,0 +1,256 @@
+[
+  {
+    "type": "matrix",
+    "object_id": "矩阵五",
+    "event_id": "matrix-矩阵五-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "cells": {
+        "3,1,0,北,开放": 7,
+        "3,2,0,北,开放": 3,
+        "3,3,0,北,开放": 0
+      }
+    }
+  },
+  {
+    "type": "lamp",
+    "object_id": "L5",
+    "event_id": "lamp-L5-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "generation": 1,
+      "matrix": "矩阵五",
+      "xy": [0, 0],
+      "height": 3,
+      "direction": "北",
+      "shield": "开放",
+      "levels": [1000]
+    }
+  },
+  {
+    "type": "run",
+    "object_id": "L5",
+    "event_id": "run-L5-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {"config": "L5@1", "generation": 1, "level": 1000}
+  },
+  {
+    "type": "zone",
+    "object_id": "丙路",
+    "event_id": "zone-丙路-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "道路-丙-1",
+    "data": {
+      "start": "2026-01-02T20:00:00+08:00",
+      "end": "2026-01-02T21:20:00+08:00",
+      "minimum": 5,
+      "uniformity": 500,
+      "junction_min": 0,
+      "dark_threshold": 0,
+      "dark_area": 0,
+      "cells": {
+        "路段": {
+          "xy": [1, 0],
+          "kind": "路段",
+          "samples": [[1, 0]]
+        }
+      }
+    }
+  },
+  {
+    "type": "zone",
+    "object_id": "丙路",
+    "event_id": "zone-丙路-2",
+    "at": "2026-01-02T21:20:00+08:00",
+    "expected_version": 1,
+    "rule_version": "道路-丙-2",
+    "data": {
+      "start": "2026-01-02T21:20:00+08:00",
+      "end": "2026-01-02T21:40:00+08:00",
+      "minimum": 5,
+      "uniformity": 500,
+      "junction_min": 0,
+      "dark_threshold": 0,
+      "dark_area": 0,
+      "cells": {
+        "路段": {
+          "xy": [3, 0],
+          "kind": "路段",
+          "samples": [[3, 0]]
+        }
+      }
+    }
+  },
+  {
+    "type": "zone",
+    "object_id": "丙路",
+    "event_id": "zone-丙路-3",
+    "at": "2026-01-02T21:40:00+08:00",
+    "expected_version": 2,
+    "rule_version": "道路-丙-3",
+    "data": {
+      "start": "2026-01-02T21:40:00+08:00",
+      "end": "2026-01-02T23:59:00+08:00",
+      "minimum": 5,
+      "uniformity": 500,
+      "junction_min": 0,
+      "dark_threshold": 0,
+      "dark_area": 0,
+      "cells": {
+        "路段": {
+          "xy": [1, 0],
+          "kind": "路段",
+          "samples": [[1, 0]]
+        }
+      }
+    }
+  },
+  {
+    "type": "zone",
+    "object_id": "丁路",
+    "event_id": "zone-丁路-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "道路-丁-1",
+    "data": {
+      "start": "2026-01-02T20:00:00+08:00",
+      "end": "2026-01-02T23:59:00+08:00",
+      "minimum": 5,
+      "uniformity": 500,
+      "junction_min": 0,
+      "dark_threshold": 0,
+      "dark_area": 0,
+      "cells": {
+        "路段": {
+          "xy": [2, 0],
+          "kind": "路段",
+          "samples": [[2, 0]]
+        }
+      }
+    }
+  },
+  {
+    "type": "calibration",
+    "object_id": "丙表",
+    "event_id": "calibration-丙表-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "start": "2026-01-02T20:00:00+08:00",
+      "end": "2026-01-02T23:59:00+08:00",
+      "instrument": "丙表"
+    }
+  },
+  {
+    "type": "measure",
+    "object_id": "丙路前段实测",
+    "event_id": "measure-丙路前段实测-1",
+    "at": "2026-01-02T21:10:00+08:00",
+    "expected_version": 0,
+    "rule_version": "道路-丙-1",
+    "data": {
+      "zone": "丙路",
+      "cell": "路段",
+      "calibration": "丙表",
+      "combination": [["L5", "L5@1", 1000]],
+      "readings": [{"xy": [1, 0], "value": 7}]
+    }
+  },
+  {
+    "type": "measure",
+    "object_id": "丙路中段实测",
+    "event_id": "measure-丙路中段实测-1",
+    "at": "2026-01-02T21:25:00+08:00",
+    "expected_version": 0,
+    "rule_version": "道路-丙-2",
+    "data": {
+      "zone": "丙路",
+      "cell": "路段",
+      "calibration": "丙表",
+      "combination": [["L5", "L5@1", 1000]],
+      "readings": [{"xy": [3, 0], "value": 7}]
+    }
+  },
+  {
+    "type": "measure",
+    "object_id": "丙路后段实测",
+    "event_id": "measure-丙路后段实测-1",
+    "at": "2026-01-02T21:50:00+08:00",
+    "expected_version": 0,
+    "rule_version": "道路-丙-3",
+    "data": {
+      "zone": "丙路",
+      "cell": "路段",
+      "calibration": "丙表",
+      "combination": [["L5", "L5@1", 1000]],
+      "readings": [{"xy": [1, 0], "value": 7}]
+    }
+  },
+  {
+    "type": "measure",
+    "object_id": "丁路实测",
+    "event_id": "measure-丁路实测-1",
+    "at": "2026-01-02T21:10:00+08:00",
+    "expected_version": 0,
+    "rule_version": "道路-丁-1",
+    "data": {
+      "zone": "丁路",
+      "cell": "路段",
+      "calibration": "丙表",
+      "combination": [["L5", "L5@1", 1000]],
+      "readings": [{"xy": [2, 0], "value": 8}]
+    }
+  },
+  {
+    "type": "budget",
+    "object_id": "预算-关账二-丙路",
+    "event_id": "budget-关账二-丙路-1",
+    "at": "2026-01-02T22:10:00+08:00",
+    "expected_version": 0,
+    "rule_version": "结算规则-1",
+    "data": {"batch": "关账二", "zone": "丙路", "amount": 10}
+  },
+  {
+    "type": "budget",
+    "object_id": "预算-关账二-丁路",
+    "event_id": "budget-关账二-丁路-1",
+    "at": "2026-01-02T22:10:00+08:00",
+    "expected_version": 0,
+    "rule_version": "结算规则-1",
+    "data": {"batch": "关账二", "zone": "丁路", "amount": 10}
+  },
+  {
+    "type": "bill",
+    "object_id": "电费四",
+    "event_id": "bill-电费四-1",
+    "at": "2026-01-02T22:10:00+08:00",
+    "expected_version": 0,
+    "rule_version": "结算规则-1",
+    "data": {
+      "batch": "关账二",
+      "amount": 4,
+      "lamp": "L5",
+      "config": "L5@1",
+      "level": 1000,
+      "start": "2026-01-02T21:10:00+08:00",
+      "end": "2026-01-02T21:50:00+08:00"
+    }
+  },
+  {
+    "type": "posting",
+    "object_id": "关账二",
+    "event_id": "posting-关账二-1",
+    "at": "2026-01-02T22:30:00+08:00",
+    "expected_version": 0,
+    "rule_version": "结算规则-1",
+    "data": {}
+  }
+]
