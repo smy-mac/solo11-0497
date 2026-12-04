@@ -93,9 +93,7 @@ def evaluate(view, key):
     if closure:
         witness_valid = any(row['seq'] == closure['witness']['seq'] for row in eligible)
         # A closure remains signed while its own evidence remains eligible. The current review can diverge.
-        signed_roads_valid = all(roads.get(target) is not None and
-            set(signed['readings']).issubset(_trusted_signed_readings(view, target, signed))
-            for target, signed in closure['roads'].items())
+        signed_roads_valid, sustaining = _closure_road_check(view, closure, roads)
         if (witness_valid and treatment_current and closure['treatment'] == treatment['seq'] and signed_roads_valid and closure['rule'] == window['rule'] and
                 closure['combination'] == forecast['combination'] and witness and not witness['excess'] and
                 not road_problems and not (previous and previous.get('reopened'))):
@@ -105,12 +103,14 @@ def evaluate(view, key):
         if status != '已关闭' and (witness is None or witness['at'] < closure['effective']
                                   or witness['seq'] == closure['witness']['seq']):
             ready = False
+    else:
+        sustaining = None
     return {'status': status, 'ready': ready, 'since': since, 'rule': window['rule'],
             'combination': forecast['combination'], 'witness': witness, 'rejected': rejected,
             'roads': roads, 'road_problems': road_problems, 'treatment': treatment['seq'] if treatment else None,
             'treatment_current': treatment_current, 'closure': closure['seq'] if closure else None,
             'predicted_peak': max((r['total'] for r in forecast['points']), default=0) if forecast['known'] else None,
-            'reopened': bool(closure and status != '已关闭')}
+            'reopened': bool(closure and status != '已关闭'), 'sustaining': sustaining}
 
 
 def _trusted_signed_readings(view, target, signed):
@@ -118,6 +118,108 @@ def _trusted_signed_readings(view, target, signed):
     zone = view.need('zone', zone_id)
     return {item['seq'] for item in view.all('road').values() if item['seq'] in signed['readings'] and
             not survey.trust(view, item, zone['cells'][cell_id]['samples'])[0]}
+
+
+def _resolve_reading_seq(view, reference):
+    if isinstance(reference, int) and not isinstance(reference, bool):
+        return integer(reference, 1)
+    require(isinstance(reference, str) and reference.strip(), '签收读数标识无效')
+    road = view.get('road', reference)
+    if road is not None:
+        return road['seq']
+    row = view.db.execute('SELECT seq FROM events WHERE event_id=? AND seq<=?',
+                          (reference, view.seq)).fetchone()
+    require(row is not None, f'签收读数引用不存在：{reference}')
+    return row[0]
+
+
+def _roads_from_basis(review, zone_id, picked):
+    """把签收的一套取点身份写进关闭快照的道路读数列表。"""
+    roads = {}
+    for target, road in review['roads'].items():
+        _surface, target_zone, cell_id = target.split('/')
+        if target_zone != zone_id or road is None:
+            roads[target] = road
+            continue
+        roads[target] = dict(road, readings=[choice['seq'] for choice in picked if choice['cell'] == cell_id])
+    return roads
+
+
+def _resolve_signing(view, review, data):
+    """核验夜班签收采用的做法与证据范围，返回 (signing, closure_roads)；未申报新做法返回 None。
+
+    现场只采用一种做法：primary 只认一套主证据；scope 在主证据之外圈定一份经核验的备选范围。
+    """
+    approach = data.get('approach')
+    basis_refs = data.get('basis')
+    alternative_refs = data.get('alternative')
+    if approach is None and basis_refs is None and alternative_refs is None:
+        return None
+    mode_aliases = {'primary': 'primary', '主证据': 'primary', '单套': 'primary', '单套主证据': 'primary',
+                    'scope': 'scope', '备选': 'scope', '备选范围': 'scope', '备选证据范围': 'scope'}
+    raw_mode = text(approach) if approach is not None else ('scope' if alternative_refs is not None else 'primary')
+    mode = mode_aliases.get(raw_mode)
+    require(mode is not None, '签收做法无效，只允许主证据或备选范围')
+    if mode == 'scope':
+        require(isinstance(alternative_refs, list) and alternative_refs, '备选范围做法须圈定经核验的备选读数')
+    else:
+        require(alternative_refs is None, '单套主证据做法不得附带备选证据范围')
+    zone_ids = {target.split('/')[1] for target, road in review['roads'].items() if road is not None}
+    require(len(zone_ids) == 1, '一次签收的共同修正依据须属于同一个服务区')
+    zone_id = next(iter(zone_ids))
+    zone = view.need('zone', zone_id)
+    require(bool(zone.get(survey.CORRECTION_ACCEPTANCE)), '带误差签收要求该服务区开启带误差验收')
+    analysis = survey.find_bases(view, zone_id)
+    guaranteed = analysis['guaranteed']
+    require(guaranteed, '当前证据下不存在全部修正量均合格的完整取点，不能签收')
+
+    def match(refs):
+        wanted = sorted(_resolve_reading_seq(view, ref) for ref in refs)
+        matches = [(record, picked) for record, picked in guaranteed
+                   if sorted(point['seq'] for point in record['points']) == wanted]
+        require(len(matches) == 1, '指定读数不是一套经核验的完整合格依据，或存在重复身份')
+        return matches[0]
+
+    if basis_refs is not None:
+        basis_record, basis_picked = match(basis_refs)
+    else:
+        basis_record, basis_picked = guaranteed[0]
+    signing = {'mode': mode, 'basis': basis_record, 'scope': None}
+    closure_roads = _roads_from_basis(review, zone_id, basis_picked)
+    if mode == 'scope':
+        scope_record, _scope_picked = match(alternative_refs)
+        signing['scope'] = scope_record
+    return signing, closure_roads
+
+
+def _closure_road_check(view, closure, roads):
+    """复核原签收的道路依据是否仍成立。
+
+    旧格式或单套主证据签收：快照内签过的每条原件都必须仍通过授信复核。
+    备选范围签收：主证据失效后，允许在仍可信的已签备选范围内重新找一套
+    完整依据并重新核算共同修正量；原签收记录与范围本身不改写。
+    """
+    signed_items = list(closure['roads'].items())
+    primary_ok = all(roads.get(target) is not None and
+                     set(signed['readings']).issubset(_trusted_signed_readings(view, target, signed))
+                     for target, signed in signed_items)
+    signing = closure.get('signing')
+    if not signing:
+        return primary_ok, None
+    if primary_ok:
+        return True, {'mode': 'primary', 'basis': signing.get('basis')}
+    if signing.get('mode') == 'scope':
+        scope = signing.get('scope') or {}
+        zone_ids = {target.split('/')[1] for target, _signed in signed_items}
+        for zone_id in sorted(zone_ids):
+            zone = view.get('zone', zone_id)
+            if zone is None:
+                return False, None
+            refound = survey.find_guaranteed_within(view, zone, scope.get('points', []))
+            if refound is not None:
+                record, _picked = refound
+                return True, {'mode': 'scope', 'zone': zone_id, 'basis': record}
+    return False, None
 
 
 def refresh(view, targets, deviation=False):
@@ -143,6 +245,10 @@ def _write_review(view, key, payload):
     for target, road in payload['roads'].items():
         if road:
             view.edge(f"验收/{target.split('/')[1]}/{road['seq']}", f'投诉/{key}', '道路服务')
+    sustaining = payload.get('sustaining')
+    if sustaining and sustaining.get('basis'):
+        for point in sustaining['basis'].get('points', []):
+            view.edge(f"实测/{point['seq']}", f'投诉/{key}', '复核维持')
 
 
 def apply(view, kind, key, rule, data, version):
@@ -253,9 +359,21 @@ def apply(view, kind, key, rule, data, version):
     if review['status'] == '已关闭' or not review['ready']:
         return {'accepted': False, 'status': review['status'], 'reason': '缺少适用处置、窗面实测或合格道路验收，或案件已关闭',
                 'review': review}
-    view.put('closure', key, {'signer': signer, 'rule': rule, 'window_rule_seq': window['seq'],
-                             'combination': review['combination'], 'witness': review['witness'],
-                             'roads': review['roads'], 'treatment': review['treatment'], 'night': [window['start'], window['end']]})
+    signing_plan = _resolve_signing(view, review, data)
+    signing = None
+    closure_roads = review['roads']
+    if signing_plan is not None:
+        signing, closure_roads = signing_plan
+    closure = {'signer': signer, 'rule': rule, 'window_rule_seq': window['seq'],
+               'combination': review['combination'], 'witness': review['witness'],
+               'roads': closure_roads, 'treatment': review['treatment'], 'night': [window['start'], window['end']]}
+    if signing is not None:
+        # 签收时圈定的做法、主依据与备选范围随关闭快照不可改写。
+        closure['signing'] = signing
+    view.put('closure', key, closure)
     view.edge(f'投诉/{key}', f'关闭/{view.seq}', '签收')
-    _write_review(view, key, review | {'status': '已关闭', 'closure': view.seq, 'reopened': False})
+    close_review = review | {'status': '已关闭', 'closure': view.seq, 'reopened': False}
+    if signing is not None:
+        close_review['sustaining'] = {'mode': signing['mode'], 'basis': signing['basis']}
+    _write_review(view, key, close_review)
     return {'status': '已关闭', 'closure': view.seq}

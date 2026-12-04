@@ -1,0 +1,284 @@
+[
+  {
+    "event_id": "bias-matrix-1",
+    "object_id": "合成矩阵",
+    "type": "matrix",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "cells": {
+        "10,0,0,北,无": 1000,
+        "10,10,0,北,无": 1000,
+        "10,11,0,北,无": 1000
+      }
+    }
+  },
+  {
+    "event_id": "bias-lamp-L1-1",
+    "object_id": "L1",
+    "type": "lamp",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "generation": 1,
+      "matrix": "合成矩阵",
+      "direction": "北",
+      "transform": "北",
+      "xy": [
+        0,
+        0
+      ],
+      "height": 10,
+      "shield": "无",
+      "levels": [
+        0,
+        500,
+        1000
+      ]
+    }
+  },
+  {
+    "event_id": "run-L1-1",
+    "object_id": "L1",
+    "type": "run",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "config": "L1@1",
+      "generation": 1,
+      "level": 500
+    }
+  },
+  {
+    "event_id": "bias-zone-pilot-1",
+    "object_id": "试点路",
+    "type": "zone",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "道路-试办",
+    "data": {
+      "start": "2026-01-02T20:00:00+08:00",
+      "end": "2026-01-02T23:59:00+08:00",
+      "minimum": 5,
+      "uniformity": 500,
+      "junction_min": 18,
+      "dark_threshold": 5,
+      "dark_area": 2,
+      "correction_acceptance": true,
+      "cells": {
+        "点一": {
+          "xy": [
+            10,
+            0
+          ],
+          "samples": [
+            [
+              10,
+              0
+            ]
+          ],
+          "kind": "路段"
+        },
+        "点二": {
+          "xy": [
+            11,
+            0
+          ],
+          "samples": [
+            [
+              11,
+              0
+            ]
+          ],
+          "kind": "路段"
+        }
+      }
+    }
+  },
+  {
+    "event_id": "bias-window-1",
+    "object_id": "窗一试",
+    "type": "window",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "夜间-1",
+    "data": {
+      "start": "2026-01-02T21:00:00+08:00",
+      "end": "2026-01-02T23:00:00+08:00",
+      "direction": "北",
+      "limit": 9,
+      "samples": [
+        [
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  {
+    "event_id": "bias-cal-jia-1",
+    "object_id": "甲-试",
+    "type": "calibration",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "start": "2026-01-02T20:00:00+08:00",
+      "end": "2026-01-02T23:59:00+08:00",
+      "instrument": "甲",
+      "correction": [
+        -5,
+        5
+      ]
+    }
+  },
+  {
+    "event_id": "bias-cal-yi-1",
+    "object_id": "乙-试",
+    "type": "calibration",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "start": "2026-01-02T20:00:00+08:00",
+      "end": "2026-01-02T23:59:00+08:00",
+      "instrument": "乙",
+      "correction": [
+        -5,
+        5
+      ]
+    }
+  },
+  {
+    "event_id": "bias-cal-bing-1",
+    "object_id": "丙-窗",
+    "type": "calibration",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "start": "2026-01-02T20:00:00+08:00",
+      "end": "2026-01-02T23:59:00+08:00",
+      "instrument": "丙"
+    }
+  },
+  {
+    "event_id": "bias-measure-yi-p1",
+    "object_id": "试测-乙-点一",
+    "type": "measure",
+    "at": "2026-01-02T21:01:00+08:00",
+    "expected_version": 0,
+    "rule_version": "道路-试办",
+    "data": {
+      "zone": "试点路",
+      "cell": "点一",
+      "calibration": "乙-试",
+      "combination": [
+        [
+          "L1",
+          "L1@1",
+          500
+        ]
+      ],
+      "readings": [
+        {
+          "xy": [
+            10,
+            0
+          ],
+          "value": 10
+        }
+      ]
+    }
+  },
+  {
+    "event_id": "bias-measure-jia-p1",
+    "object_id": "试测-甲-点一",
+    "type": "measure",
+    "at": "2026-01-02T21:05:00+08:00",
+    "expected_version": 0,
+    "rule_version": "道路-试办",
+    "data": {
+      "zone": "试点路",
+      "cell": "点一",
+      "calibration": "甲-试",
+      "combination": [
+        [
+          "L1",
+          "L1@1",
+          500
+        ]
+      ],
+      "readings": [
+        {
+          "xy": [
+            10,
+            0
+          ],
+          "value": 10
+        }
+      ]
+    }
+  },
+  {
+    "event_id": "bias-measure-jia-p2",
+    "object_id": "试测-甲-点二",
+    "type": "measure",
+    "at": "2026-01-02T21:06:00+08:00",
+    "expected_version": 0,
+    "rule_version": "道路-试办",
+    "data": {
+      "zone": "试点路",
+      "cell": "点二",
+      "calibration": "甲-试",
+      "combination": [
+        [
+          "L1",
+          "L1@1",
+          500
+        ]
+      ],
+      "readings": [
+        {
+          "xy": [
+            11,
+            0
+          ],
+          "value": 20
+        }
+      ]
+    }
+  },
+  {
+    "event_id": "bias-measure-yi-p2",
+    "object_id": "试测-乙-点二",
+    "type": "measure",
+    "at": "2026-01-02T21:07:00+08:00",
+    "expected_version": 0,
+    "rule_version": "道路-试办",
+    "data": {
+      "zone": "试点路",
+      "cell": "点二",
+      "calibration": "乙-试",
+      "combination": [
+        [
+          "L1",
+          "L1@1",
+          500
+        ]
+      ],
+      "readings": [
+        {
+          "xy": [
+            11,
+            0
+          ],
+          "value": 20
+        }
+      ]
+    }
+  }
+]
