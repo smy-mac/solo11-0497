@@ -53,7 +53,7 @@ def predict(view, samples, overrides=None):
 
 
 def refresh(view, kind, key, result):
-    if kind not in {'matrix', 'lamp', 'run', 'execute', 'zone', 'window'}:
+    if kind not in {'matrix', 'lamp', 'run', 'execute', 'zone', 'window', 'change_receipt'}:
         return set()
     lamp = result.get('lamp')
     old_targets = view.affected(lamp) if lamp else set()

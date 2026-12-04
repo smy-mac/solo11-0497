@@ -34,7 +34,8 @@ def timeline(db, when, seq):
             'acceptance_history': [row | {'zone': key} for key, row in view.history('acceptance')],
             'review_history': [row | {'case': key} for key, row in view.history('case_review')],
             'treatments': view.all('treatment'), 'calibrations': view.all('calibration'),
-            'withdrawals': known.all('withdrawal'), 'execution': view.all('execution')}
+            'withdrawals': known.all('withdrawal'), 'execution': view.all('execution'),
+            'changeovers': view.all('changeover'), 'change_orders': view.all('change_order')}
 
 
 def status(db, when=None):

@@ -4,14 +4,15 @@ import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
-from . import complaints, lighting, survey
+from . import changeover, complaints, lighting, survey
 from .model import Conflict, InputError, dumps, integer, iso, require, text
 
 GROUPS = {**dict.fromkeys(lighting.EVENTS, '调光'), **dict.fromkeys(survey.EVENTS, '验收'),
-          **dict.fromkeys(complaints.EVENTS, '投诉')}
-SHARED = {'matrix', 'lamp', 'run', 'zone', 'window', 'calibration'}
+          **dict.fromkeys(complaints.EVENTS, '投诉'), **dict.fromkeys(changeover.EVENTS, '调光')}
+SHARED = {'matrix', 'lamp', 'run', 'zone', 'window', 'calibration', 'measure'}
 PLAN_EVENTS = {'plan', 'approve', 'dispatch', 'execute'}
 CASE_EVENTS = {'claim', 'treatment', 'close'}
+CHANGEOVER_EVENTS = set(changeover.EVENTS)
 
 
 class View:
@@ -93,7 +94,8 @@ def _submit(db, event, fail):
     require(isinstance(data, dict), 'data 必须为对象')
     raw = dumps(event)
     digest = hashlib.sha256(raw.encode()).hexdigest()
-    stream = 'plan' if kind in PLAN_EVENTS else 'case' if kind in CASE_EVENTS else kind
+    stream = ('plan' if kind in PLAN_EVENTS else 'case' if kind in CASE_EVENTS
+              else 'changeover' if kind in CHANGEOVER_EVENTS else kind)
     db.execute('BEGIN IMMEDIATE')
     try:
         previous = db.execute('SELECT digest,receipt FROM events WHERE event_id=?', (eid,)).fetchone()
@@ -109,7 +111,8 @@ def _submit(db, event, fail):
         seq = db.execute('INSERT INTO events(event_id,kind,object_id,effective,version,digest,raw) VALUES(?,?,?,?,?,?,?)',
                          (eid, stream, key, when, version + 1, digest, raw)).lastrowid
         view = View(db, when, seq)
-        module = {'调光': lighting, '验收': survey, '投诉': complaints}[GROUPS[kind]]
+        module = (changeover if kind in CHANGEOVER_EVENTS else
+                  {'调光': lighting, '验收': survey, '投诉': complaints}[GROUPS[kind]])
         result = module.apply(view, kind, key, rule, data, version + 1)
         refresh(view, kind, key, result, fail)
         receipt = {'event_id': eid, 'seq': seq, 'version': version + 1, **result}
@@ -122,7 +125,8 @@ def _submit(db, event, fail):
 
 
 def refresh(view, kind, key, result, fail):
-    if kind not in {'matrix', 'lamp', 'run', 'execute', 'zone', 'window', 'measure', 'witness', 'withdraw'}:
+    if kind not in {'matrix', 'lamp', 'run', 'execute', 'zone', 'window', 'measure', 'witness',
+                    'withdraw', 'change_receipt'}:
         return
     if result.get('accepted') is False:
         return
@@ -136,6 +140,8 @@ def refresh(view, kind, key, result, fail):
     for when in sorted(boundaries):
         point = view.at(when)
         targets = lighting.refresh(point, kind, key, result)
+        if kind in ('run', 'execute'):
+            changeover.reconcile_pending(point, result.get('lamp', key))
         for zone in point.all('zone'):
             survey.refresh(point, zone)
         if fail is not None:

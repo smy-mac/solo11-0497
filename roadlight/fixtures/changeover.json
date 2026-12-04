@@ -1,0 +1,571 @@
+[
+  {
+    "type": "matrix",
+    "object_id": "换接矩阵",
+    "event_id": "matrix-换接矩阵-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "cells": {
+        "6,0,0,北,开放": 10,
+        "7,0,0,北,开放": 10,
+        "8,0,0,北,开放": 10,
+        "9,0,0,北,开放": 10,
+        "6,1,0,北,开放": 10,
+        "7,1,0,北,开放": 10,
+        "8,1,0,北,开放": 0,
+        "9,1,0,北,开放": 0,
+        "6,4,0,北,开放": 0,
+        "7,4,0,北,开放": 0,
+        "9,4,0,北,开放": 0,
+        "8,4,0,北,开放": 10,
+        "6,5,0,北,开放": 0,
+        "6,6,0,北,开放": 0,
+        "7,5,0,北,开放": 0,
+        "7,6,0,北,开放": 0,
+        "8,5,0,北,开放": 0,
+        "8,6,0,北,开放": 0,
+        "9,5,0,北,开放": 10,
+        "9,6,0,北,开放": 10
+      }
+    }
+  },
+  {
+    "type": "lamp",
+    "object_id": "A",
+    "event_id": "lamp-A-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "generation": 1,
+      "matrix": "换接矩阵",
+      "xy": [
+        0,
+        0
+      ],
+      "height": 6,
+      "direction": "北",
+      "shield": "开放",
+      "levels": [
+        0,
+        1000
+      ]
+    }
+  },
+  {
+    "type": "lamp",
+    "object_id": "B",
+    "event_id": "lamp-B-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "generation": 1,
+      "matrix": "换接矩阵",
+      "xy": [
+        0,
+        0
+      ],
+      "height": 7,
+      "direction": "北",
+      "shield": "开放",
+      "levels": [
+        0,
+        1000
+      ]
+    }
+  },
+  {
+    "type": "lamp",
+    "object_id": "C",
+    "event_id": "lamp-C-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "generation": 1,
+      "matrix": "换接矩阵",
+      "xy": [
+        0,
+        0
+      ],
+      "height": 8,
+      "direction": "北",
+      "shield": "开放",
+      "levels": [
+        0,
+        1000
+      ]
+    }
+  },
+  {
+    "type": "lamp",
+    "object_id": "D",
+    "event_id": "lamp-D-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "generation": 1,
+      "matrix": "换接矩阵",
+      "xy": [
+        0,
+        0
+      ],
+      "height": 9,
+      "direction": "北",
+      "shield": "开放",
+      "levels": [
+        0,
+        1000
+      ]
+    }
+  },
+  {
+    "type": "run",
+    "object_id": "A",
+    "event_id": "run-A-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "config": "A@1",
+      "generation": 1,
+      "level": 1000
+    }
+  },
+  {
+    "type": "run",
+    "object_id": "B",
+    "event_id": "run-B-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "config": "B@1",
+      "generation": 1,
+      "level": 0
+    }
+  },
+  {
+    "type": "run",
+    "object_id": "C",
+    "event_id": "run-C-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "config": "C@1",
+      "generation": 1,
+      "level": 0
+    }
+  },
+  {
+    "type": "run",
+    "object_id": "D",
+    "event_id": "run-D-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "config": "D@1",
+      "generation": 1,
+      "level": 0
+    }
+  },
+  {
+    "type": "zone",
+    "object_id": "路口",
+    "event_id": "zone-路口-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "道路-1",
+    "data": {
+      "start": "2026-01-02T20:00:00+08:00",
+      "end": "2026-01-02T23:59:00+08:00",
+      "minimum": 5,
+      "uniformity": 500,
+      "junction_min": 10,
+      "dark_threshold": 4,
+      "dark_area": 0,
+      "cells": {
+        "路口": {
+          "xy": [
+            0,
+            0
+          ],
+          "kind": "交叉口",
+          "samples": [
+            [
+              0,
+              0
+            ]
+          ],
+          "forbid_dark": true
+        }
+      }
+    }
+  },
+  {
+    "type": "zone",
+    "object_id": "急救通道",
+    "event_id": "zone-急救通道-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "急救-1",
+    "data": {
+      "start": "2026-01-02T20:00:00+08:00",
+      "end": "2026-01-02T23:59:00+08:00",
+      "minimum": 5,
+      "uniformity": 500,
+      "junction_min": 5,
+      "dark_threshold": 4,
+      "dark_area": 0,
+      "cells": {
+        "路段": {
+          "xy": [
+            4,
+            0
+          ],
+          "kind": "路段",
+          "samples": [
+            [
+              4,
+              0
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "type": "zone",
+    "object_id": "普通一",
+    "event_id": "zone-普通一-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "普通-1",
+    "data": {
+      "start": "2026-01-02T20:00:00+08:00",
+      "end": "2026-01-02T23:59:00+08:00",
+      "minimum": 5,
+      "uniformity": 500,
+      "junction_min": 5,
+      "dark_threshold": 4,
+      "dark_area": 0,
+      "cells": {
+        "路段": {
+          "xy": [
+            5,
+            0
+          ],
+          "kind": "路段",
+          "samples": [
+            [
+              5,
+              0
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "type": "zone",
+    "object_id": "普通二",
+    "event_id": "zone-普通二-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "普通-1",
+    "data": {
+      "start": "2026-01-02T20:00:00+08:00",
+      "end": "2026-01-02T23:59:00+08:00",
+      "minimum": 5,
+      "uniformity": 500,
+      "junction_min": 5,
+      "dark_threshold": 4,
+      "dark_area": 0,
+      "cells": {
+        "路段": {
+          "xy": [
+            6,
+            0
+          ],
+          "kind": "路段",
+          "samples": [
+            [
+              6,
+              0
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "type": "window",
+    "object_id": "窗一",
+    "event_id": "window-窗一-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "夜间-1",
+    "data": {
+      "start": "2026-01-02T21:00:00+08:00",
+      "end": "2026-01-02T23:00:00+08:00",
+      "direction": "东",
+      "limit": 10,
+      "samples": [
+        [
+          1,
+          0
+        ]
+      ]
+    }
+  },
+  {
+    "type": "calibration",
+    "object_id": "甲-1",
+    "event_id": "calibration-甲-1-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "start": "2026-01-02T20:00:00+08:00",
+      "end": "2026-01-02T23:59:00+08:00",
+      "instrument": "甲"
+    }
+  },
+  {
+    "type": "measure",
+    "object_id": "路口实测",
+    "event_id": "measure-路口实测-1",
+    "at": "2026-01-02T21:01:00+08:00",
+    "expected_version": 0,
+    "rule_version": "道路-1",
+    "data": {
+      "zone": "路口",
+      "cell": "路口",
+      "calibration": "甲-1",
+      "combination": [
+        [
+          "A",
+          "A@1",
+          1000
+        ],
+        [
+          "B",
+          "B@1",
+          0
+        ],
+        [
+          "C",
+          "C@1",
+          0
+        ],
+        [
+          "D",
+          "D@1",
+          0
+        ]
+      ],
+      "readings": [
+        {
+          "xy": [
+            0,
+            0
+          ],
+          "value": 10
+        }
+      ]
+    }
+  },
+  {
+    "type": "measure",
+    "object_id": "急救实测",
+    "event_id": "measure-急救实测-1",
+    "at": "2026-01-02T21:02:00+08:00",
+    "expected_version": 0,
+    "rule_version": "急救-1",
+    "data": {
+      "zone": "急救通道",
+      "cell": "路段",
+      "calibration": "甲-1",
+      "combination": [
+        [
+          "C",
+          "C@1",
+          0
+        ]
+      ],
+      "readings": [
+        {
+          "xy": [
+            4,
+            0
+          ],
+          "value": 8
+        }
+      ]
+    }
+  },
+  {
+    "type": "measure",
+    "object_id": "普通一实测",
+    "event_id": "measure-普通一实测-1",
+    "at": "2026-01-02T21:03:00+08:00",
+    "expected_version": 0,
+    "rule_version": "普通-1",
+    "data": {
+      "zone": "普通一",
+      "cell": "路段",
+      "calibration": "甲-1",
+      "combination": [
+        [
+          "D",
+          "D@1",
+          0
+        ]
+      ],
+      "readings": [
+        {
+          "xy": [
+            5,
+            0
+          ],
+          "value": 8
+        }
+      ]
+    }
+  },
+  {
+    "type": "measure",
+    "object_id": "普通二实测",
+    "event_id": "measure-普通二实测-1",
+    "at": "2026-01-02T21:04:00+08:00",
+    "expected_version": 0,
+    "rule_version": "普通-1",
+    "data": {
+      "zone": "普通二",
+      "cell": "路段",
+      "calibration": "甲-1",
+      "combination": [
+        [
+          "D",
+          "D@1",
+          0
+        ]
+      ],
+      "readings": [
+        {
+          "xy": [
+            6,
+            0
+          ],
+          "value": 8
+        }
+      ]
+    }
+  },
+  {
+    "type": "plan",
+    "object_id": "夜班目标",
+    "event_id": "plan-夜班目标-1",
+    "at": "2026-01-02T21:10:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "start": "2026-01-02T21:12:00+08:00",
+      "end": "2026-01-02T22:45:00+08:00",
+      "levels": {
+        "A": 0,
+        "B": 1000
+      }
+    }
+  },
+  {
+    "type": "approve",
+    "object_id": "夜班目标",
+    "event_id": "approve-夜班目标-2",
+    "at": "2026-01-02T21:10:00+08:00",
+    "expected_version": 1,
+    "rule_version": "网络-1",
+    "data": {}
+  },
+  {
+    "type": "dispatch",
+    "object_id": "夜班目标",
+    "event_id": "dispatch-夜班目标-3",
+    "at": "2026-01-02T21:10:00+08:00",
+    "expected_version": 2,
+    "rule_version": "网络-1",
+    "data": {}
+  },
+  {
+    "type": "change_apply",
+    "object_id": "换接-少复测",
+    "event_id": "change-换接-少复测-1",
+    "at": "2026-01-02T21:20:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "plan": "夜班目标",
+      "policy": "少复测",
+      "borrow": [
+        {
+          "lamp": "C",
+          "level": 1000
+        },
+        {
+          "lamp": "D",
+          "level": 1000
+        }
+      ],
+      "windows": [
+        {
+          "window": "窗一",
+          "cap": 10
+        }
+      ],
+      "preserve": [
+        "急救通道",
+        "普通一",
+        "普通二"
+      ]
+    }
+  },
+  {
+    "type": "change_apply",
+    "object_id": "换接-保急救",
+    "event_id": "change-换接-保急救-1",
+    "at": "2026-01-02T21:21:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "plan": "夜班目标",
+      "policy": "保急救",
+      "borrow": [
+        {
+          "lamp": "C",
+          "level": 1000
+        },
+        {
+          "lamp": "D",
+          "level": 1000
+        }
+      ],
+      "windows": [
+        {
+          "window": "窗一",
+          "cap": 10
+        }
+      ],
+      "preserve": [
+        "急救通道",
+        "普通一",
+        "普通二"
+      ]
+    }
+  }
+]

@@ -31,7 +31,7 @@ def parser():
     root = argparse.ArgumentParser(description='道路光环境验收与住户窗面复核台（离线）', add_help=False)
     root.add_argument('-h', '--help', action='help', help='显示帮助')
     commands = root.add_subparsers(dest='command', required=True, title='业务入口')
-    descriptions = {'验收': '导入道路实测与裁定', '调光': '导入计划和逐灯回执', '投诉': '导入诉称、见证及关闭',
+    descriptions = {'验收': '导入道路实测与裁定', '调光': '导入计划、逐灯回执与换接作业', '投诉': '导入诉称、见证及关闭',
                     '演示': '执行换灯、卡档和校准撤回链路', '审计': '重放事件并核对存储',
                     '时点': '查询指定业务时刻与到达序号', '历史': '按窗面、灯位及夜间时刻查询签收'}
     for name, description in descriptions.items():

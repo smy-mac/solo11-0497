@@ -9,6 +9,7 @@ D=$(mktemp -d /tmp/roadlight.XXXXXX)
 python3 -B -m roadlight --help
 python3 -B -m roadlight 验收 --db "$D/road.sqlite" --夹具 roadlight/fixtures/survey-normal.json
 python3 -B -m roadlight 调光 --db "$D/light.sqlite" --夹具 roadlight/fixtures/lighting-normal.json
+python3 -B -m roadlight 调光 --db "$D/change.sqlite" --夹具 roadlight/fixtures/changeover.json
 python3 -B -m roadlight 投诉 --db "$D/case.sqlite" --夹具 roadlight/fixtures/complaint-normal.json
 python3 -B -m roadlight 演示 --db "$D/demo.sqlite"
 python3 -B -m roadlight 审计 --db "$D/demo.sqlite"
@@ -18,7 +19,7 @@ python3 -B -m unittest discover -s tests -v
 rm -r "$D"
 ```
 
-三个业务入口都接受配置、校准和初始实档作为前置材料。投诉入口还接受道路实测以证明道路服务。各入口的 `*-failure.json` 可从空库运行。验收反例有最低值达标但分布不均，另有 `survey-dark-failure.json` 显示暗区扩到路口。调光反例以逐灯贡献说明审批拒绝。投诉反例的窗面值已合格，路口验收仍未通过。`replacement.json`、`stuck.json`、`calibration.json` 是逐段扩展的完整演示夹具，可在空库导入 Python API `roadlight.__main__.consume`，也可以在同库重复导入前缀测试幂等。`演示` 导入覆盖三段的 `calibration.json`。
+三个业务入口都接受配置、校准和初始实档作为前置材料。投诉入口还接受道路实测以证明道路服务。各入口的 `*-failure.json` 可从空库运行。验收反例有最低值达标但分布不均，另有 `survey-dark-failure.json` 显示暗区扩到路口。调光反例以逐灯贡献说明审批拒绝。投诉反例的窗面值已合格，路口验收仍未通过。`replacement.json`、`stuck.json`、`calibration.json` 是逐段扩展的完整演示夹具，可在空库导入 Python API `roadlight.__main__.consume`，也可以在同库重复导入前缀测试幂等。`演示` 导入覆盖三段的 `calibration.json`。`changeover.json` 是满档 A 切满档 B 的换接夹具：四盏灯只有零档和满档，不借灯时开 B 越窗面限、关 A 路口欠照；借 C 只扰动急救通道（复测一段），借 D 保住急救通道但两段普通道路都要复测。同一份申请以 `少复测` 出 C 路线、以 `保急救` 出 D 路线，两条路线共用同一组光照与验收约束。
 
 ## 导入与证据
 
@@ -28,6 +29,7 @@ rm -r "$D"
 - `zone` 定义区间、网格和阈值。`measure` 需要网格、读数、仪表校准版本以及采样面涉及的实际组合。组合每项依次填写灯位、配置版本和千分比档位。缺点与越界点分别报告。暗区按网格四邻接划分，显式豁免点仍要测量暗区。更正沿用原测量对象和业务时刻，增加预期版本。`withdraw` 用声明区间纠正截至序号内的授信认知，区间外的读数仍可使用。
 - `plan` 冻结计划版本、档位、世代、时间窗和受光面。`surface_rules` 按计划窗内的变化时点保存道路与窗面规则标识、证据序号、有效期与阈值，`draft_precheck` 保存草拟时的路口预审结果。事件的 `rule_version` 在计划里用 `rule` 表示，受光面规则各有自己的版本。`approve` 与 `dispatch` 在写事务内核对冻结规则及路口下限。相关规则有变化时，拒绝回执列出受影响点及新旧规则依据，须显式草拟新计划。`execute` 从有效执行时刻改变实际运行，并逐灯区分成功或卡档。历史世代的迟到回执进入原生效区间。
 - `window` 定义独立夜间规则。`claim` 以窗面、夜间窗、配置组合和重叠时段归并在办诉称。`witness` 记录方向、校准、实际组合和读数。`treatment` 使用事件 ID 或到达序号引用已生效运行回执，复核覆盖相关道路网格与窗面。`close` 记录签收人并冻结当次道路裁定、窗面见证及规则。档位偏差或证据失信可复开，旧关闭证据仍可查询。
+- `change_apply` 是换接申请，引用一份已批准的目标计划，冻结允许临时调动的灯位档位、受限窗面预测上限和希望保住验收的服务区（作业开始时均须已有合格实测）。预案按当前配光表逐灯查表、向下取整，枚举从起始组合到目标组合的完整逐灯路线，每个途经组合都须满足受影响路口必测点下限和窗面上限；缺实档或缺配光格产生未知量时不能据此放行。补光灯只能借一次还一次、全程至多一盏处于借用状态，完工时回到起始档。`少复测` 策略优先最小化待重测服务区数，`保急救` 策略优先让申请中靠前的保验收服务区全程组合不变；同一份申请按所选策略稳定出案，并随预案给出预计复测范围（整条路线走完再裁定，同一服务区借还两次只算一段）。无完整路线时申请被拒、第一步不予签发并列出卡点。`change_order` 只签发指令、不写实档，且必须是当前登记实档下某条合规路线的第一步；上一条指令没有有效回执时不得抢发。`change_receipt` 照实保存回执档位，与指令不同也按实际组合重新裁定。经原 `run` 入口补录的实档会对账掉待回执指令（外部确认或实档覆盖），新指令在写入时重新复核，不能沿用补录前查到的许可。规则、配置或目标计划变化切断预案适用范围时，旧申请受阻且不得越界发令。换接涉及服务区的原实测不随还灯恢复授信，须提交匹配当前组合的可信实测后才能重新签出合格。
 
 验收和关闭均依赖实测。报告中的 `predictions` 列出取样点、配光格、灯具配置和计算过程。`时点` 把业务时刻与到达序号分别作为筛选条件，时刻归一到 UTC。调整 `--截至序号` 可以查看当时裁定与迟到证据后的结论。`acceptance_history` 和 `review_history` 保存裁定变化，`closures` 保存不可变关闭快照。审计从原始事件构建独立临时库，逐表比较事件与回执、配置和裁定投影、依赖边。
 
