@@ -4,11 +4,12 @@ import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
-from . import complaints, lighting, survey
+from . import complaints, diagnosis, lighting, survey
 from .model import Conflict, InputError, dumps, integer, iso, require, text
 
-GROUPS = {**dict.fromkeys(lighting.EVENTS, '调光'), **dict.fromkeys(survey.EVENTS, '验收'),
-          **dict.fromkeys(complaints.EVENTS, '投诉')}
+GROUPS = {**dict.fromkeys(lighting.EVENTS, '调光'), **dict.fromkeys(diagnosis.EVENTS, '调光'),
+          **dict.fromkeys(diagnosis.EVENT_ALIASES, '调光'),
+          **dict.fromkeys(survey.EVENTS, '验收'), **dict.fromkeys(complaints.EVENTS, '投诉')}
 SHARED = {'matrix', 'lamp', 'run', 'zone', 'window', 'calibration'}
 PLAN_EVENTS = {'plan', 'approve', 'dispatch', 'execute'}
 CASE_EVENTS = {'claim', 'treatment', 'close'}
@@ -109,7 +110,10 @@ def _submit(db, event, fail):
         seq = db.execute('INSERT INTO events(event_id,kind,object_id,effective,version,digest,raw) VALUES(?,?,?,?,?,?,?)',
                          (eid, stream, key, when, version + 1, digest, raw)).lastrowid
         view = View(db, when, seq)
-        module = {'调光': lighting, '验收': survey, '投诉': complaints}[GROUPS[kind]]
+        if kind in diagnosis.EVENTS or kind in diagnosis.EVENT_ALIASES:
+            module = diagnosis
+        else:
+            module = {'调光': lighting, '验收': survey, '投诉': complaints}[GROUPS[kind]]
         result = module.apply(view, kind, key, rule, data, version + 1)
         refresh(view, kind, key, result, fail)
         receipt = {'event_id': eid, 'seq': seq, 'version': version + 1, **result}

@@ -9,6 +9,9 @@ D=$(mktemp -d /tmp/roadlight.XXXXXX)
 python3 -B -m roadlight --help
 python3 -B -m roadlight 验收 --db "$D/road.sqlite" --夹具 roadlight/fixtures/survey-normal.json
 python3 -B -m roadlight 调光 --db "$D/light.sqlite" --夹具 roadlight/fixtures/lighting-normal.json
+python3 -B -m roadlight 调光 --db "$D/trial.sqlite" --夹具 roadlight/fixtures/trial-two-point.json
+python3 -B -m roadlight 试查 --db "$D/trial.sqlite" --试调 两点试调
+python3 -B -m roadlight 试诊 --db "$D/trial.sqlite" --申请 roadlight/fixtures/trial-application.json --受理时刻 2026-01-02T20:40:00+08:00
 python3 -B -m roadlight 投诉 --db "$D/case.sqlite" --夹具 roadlight/fixtures/complaint-normal.json
 python3 -B -m roadlight 演示 --db "$D/demo.sqlite"
 python3 -B -m roadlight 审计 --db "$D/demo.sqlite"
@@ -30,6 +33,20 @@ rm -r "$D"
 - `window` 定义独立夜间规则。`claim` 以窗面、夜间窗、配置组合和重叠时段归并在办诉称。`witness` 记录方向、校准、实际组合和读数。`treatment` 使用事件 ID 或到达序号引用已生效运行回执，复核覆盖相关道路网格与窗面。`close` 记录签收人并冻结当次道路裁定、窗面见证及规则。档位偏差或证据失信可复开，旧关闭证据仍可查询。
 
 验收和关闭均依赖实测。报告中的 `predictions` 列出取样点、配光格、灯具配置和计算过程。`时点` 把业务时刻与到达序号分别作为筛选条件，时刻归一到 UTC。调整 `--截至序号` 可以查看当时裁定与迟到证据后的结论。`acceptance_history` 和 `review_history` 保存裁定变化，`closures` 保存不可变关闭快照。审计从原始事件构建独立临时库，逐表比较事件与回执、配置和裁定投影、依赖边。
+
+## 离线试调诊断（`roadlight/diagnosis.py`）
+
+`调光` 入口在原有的矩阵、灯具、实档与计划事件之外，新增 `trial`（试调申请与离线裁决）和 `trial_read`（两份试测读数）两类事件，随 `调光 --夹具` 事件数组或 Python API `roadlight.store.submit` 提交；只读预检用 `python3 -B -m roadlight 试诊 --db ... --申请 申请.json`，裁决查询用 `python3 -B -m roadlight 试查 --db ... --试调 标识 [--业务时刻 ...] [--截至序号 ...]`。`时点` 与 `report.timeline` 的输出新增 `trials`、`trial_reads`、`trial_verdicts` 和 `trial_rulings`，裁决按业务时刻与到达序号实时还原。
+
+一次申请限一个交叉口网格（`zone`+`cell`，网格类别须为 `交叉口`）、一个试调窗口（`start`/`end`）、一次降档（`dim.lamp`+`dim.level`，目标档须在灯具可用档内且低于窗口起点有回执的当前实档），并给出 `suspicious` 可疑灯位与若干套各含两个槽位的 `arrangements`；槽位用 `phase: before|after` 表示降档前/后，`xy` 必须是该交叉口规则覆盖的采样点。现场假设固定为：可疑灯中恰有一盏完全失光，其余灯照常出光，同一轮两次读数共用一个未知整数偏移。光学计算完全复用 `lighting.predict` 的配光格键、配置、离散档位与逐灯 `full*level//1000` 取整，失光灯在假设下贡献强制为 0。
+
+开试前，`diagnosis.safety_checks` 逐一假定每盏可疑灯失光，沿 `lighting._boundaries` 收集的窗口起点与窗口内已登记的运行/灯具/规则边界时刻，对全部路口采样点核对原档阶段（当前实档）与降档阶段（降档灯取目标档）：缺配光格或实档、或任一必查点低于当时生效规则的 `junction_min`，整份申请返回 `accepted:false` 与 `safety_failures`，不发许可。两点路口样例（`trial-two-point.json`，P=(0,0)、Q=(1,0)，A/B/C 满档贡献 12/12/0 与 0/12/12，不参与试调的 D 两点各 24）在下限 24 时许可；下限提到 25 时，B 失光且 A 降零档会使 P 只剩 24，即使照常出光预测为 36 也拒发。
+
+每套安排的区分能力由两槽预测差签名推导：读数 `(r0,r1)` 能由失光假设 h 与同一偏移 δ 解释，当且仅当 `r0-p_h0 == r1-p_h1`（即两槽预测差相等，δ 为该差值）。差签名独占的灯位对任意偏移都能唯一查清；同签名灯位互相混淆。排试选择规则为：先取能唯一查清灯位最多的可行安排；并列时优先含降档前基线读数的前后对照安排（优先保住被降档灯位的定位机会）；再并列优先唯一灯位含被降档灯的安排；最后按申请顺序。许可回执与落账记录同时给出每套安排的 `identifiable`、`confusion`、选中安排的 `selection_reason`，明确班组仍会混淆哪些灯。样例中「前后 P」可唯一查清 A（预测 (36,36)，B/C 同签名混淆），「降后 P、Q」可唯一查清 C（A/B 同签名，读数 36/48 可由 A+δ0 或 B+δ12 解释）；默认选中「前后 P」。
+
+试测单独归档为 `trial_read`，不进入道路验收。每份试测事件带采样时刻（事件 `at`）、槽位、点位、读数、仪表校准与现场组合；受理时核对点位与许可槽位一致、时刻在窗口内、槽位不重复。裁决 `diagnosis.adjudicate` 沿用 `survey.trust` 的校准有效期、`withdraw` 区间撤回与现场组合对照实际运行的授信语义：只有按各读数采样时刻的点-in-time 实档回执算出的组合与上报组合一致、且校准未失效的试测才参与解释，绝不用试调目标档补缺失实档。公开裁决五种状态：`证据尚缺`（读数未齐或所需配光/实档未知）、`证据失信`（校准未覆盖/被撤回或现场组合与实档不符，并指出是哪一份试测）、`全部矛盾`（有效读数与所有假设都不能共用偏移）、`多灯相容`（列出全部相容灯位与各自隐含偏移，不能因某点恰好吻合某假设就排除同签名灯位）、`唯一灯位`（给出 `lamp` 与偏移，`dispatchable:true` 方可派人检查该灯位）。
+
+定位之后的迟到证据会实时改变当前裁决，而按旧到达序号查询仍还原当时结论：经原 `run` 入口补入业务时刻落在降档后读数与恢复之间的晚到满档记录，会使降档后那份试测的现场组合失去实档依据，当前 `试查` 撤下派查结论并点名该份试测；把覆盖任一试测时刻的校准事后用 `withdraw` 撤回，两份原始读数不变也不能继续派查。两种情形下原试测记录与满档恢复实档都仍可查询，`审计` 重放仍匹配。覆盖上述全部行为的回归测试在 `tests/test_diagnosis.py`（8 个用例，含临时 SQLite 台账与 CLI 子进程覆盖）。
 
 ## 三条业务链路
 

@@ -1,4 +1,4 @@
-from . import lighting
+from . import diagnosis, lighting
 from .model import active, iso, require
 from .store import View
 
@@ -34,7 +34,9 @@ def timeline(db, when, seq):
             'acceptance_history': [row | {'zone': key} for key, row in view.history('acceptance')],
             'review_history': [row | {'case': key} for key, row in view.history('case_review')],
             'treatments': view.all('treatment'), 'calibrations': view.all('calibration'),
-            'withdrawals': known.all('withdrawal'), 'execution': view.all('execution')}
+            'withdrawals': known.all('withdrawal'), 'execution': view.all('execution'),
+            'trials': view.all('trial'), 'trial_reads': view.all('trial_read'),
+            'trial_verdicts': view.all('trial_verdict'), 'trial_rulings': diagnosis.rulings(view)}
 
 
 def status(db, when=None):

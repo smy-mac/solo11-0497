@@ -1,0 +1,391 @@
+[
+  {
+    "event_id": "matrix-两点",
+    "type": "matrix",
+    "object_id": "两点矩阵",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "cells": {
+        "3,0,0,北,开放": 12,
+        "3,1,0,北,开放": 0,
+        "4,0,0,北,开放": 12,
+        "4,1,0,北,开放": 12,
+        "5,0,0,北,开放": 0,
+        "5,1,0,北,开放": 12,
+        "6,0,0,北,开放": 24,
+        "6,1,0,北,开放": 24
+      }
+    }
+  },
+  {
+    "event_id": "lamp-A",
+    "type": "lamp",
+    "object_id": "A",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "generation": 1,
+      "matrix": "两点矩阵",
+      "xy": [
+        0,
+        0
+      ],
+      "height": 3,
+      "direction": "北",
+      "shield": "开放",
+      "levels": [
+        0,
+        250,
+        500,
+        750,
+        1000
+      ]
+    }
+  },
+  {
+    "event_id": "lamp-B",
+    "type": "lamp",
+    "object_id": "B",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "generation": 1,
+      "matrix": "两点矩阵",
+      "xy": [
+        0,
+        0
+      ],
+      "height": 4,
+      "direction": "北",
+      "shield": "开放",
+      "levels": [
+        0,
+        250,
+        500,
+        750,
+        1000
+      ]
+    }
+  },
+  {
+    "event_id": "lamp-C",
+    "type": "lamp",
+    "object_id": "C",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "generation": 1,
+      "matrix": "两点矩阵",
+      "xy": [
+        0,
+        0
+      ],
+      "height": 5,
+      "direction": "北",
+      "shield": "开放",
+      "levels": [
+        0,
+        250,
+        500,
+        750,
+        1000
+      ]
+    }
+  },
+  {
+    "event_id": "lamp-D",
+    "type": "lamp",
+    "object_id": "D",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "generation": 1,
+      "matrix": "两点矩阵",
+      "xy": [
+        0,
+        0
+      ],
+      "height": 6,
+      "direction": "北",
+      "shield": "开放",
+      "levels": [
+        0,
+        250,
+        500,
+        750,
+        1000
+      ]
+    }
+  },
+  {
+    "event_id": "run-A-满档",
+    "type": "run",
+    "object_id": "A",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "config": "A@1",
+      "generation": 1,
+      "level": 1000
+    }
+  },
+  {
+    "event_id": "run-B-满档",
+    "type": "run",
+    "object_id": "B",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "config": "B@1",
+      "generation": 1,
+      "level": 1000
+    }
+  },
+  {
+    "event_id": "run-C-满档",
+    "type": "run",
+    "object_id": "C",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "config": "C@1",
+      "generation": 1,
+      "level": 1000
+    }
+  },
+  {
+    "event_id": "run-D-满档",
+    "type": "run",
+    "object_id": "D",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "config": "D@1",
+      "generation": 1,
+      "level": 1000
+    }
+  },
+  {
+    "event_id": "zone-两点",
+    "type": "zone",
+    "object_id": "两点路口",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "道路-两点-1",
+    "data": {
+      "start": "2026-01-02T20:00:00+08:00",
+      "end": "2026-01-02T23:59:00+08:00",
+      "minimum": 0,
+      "uniformity": 0,
+      "junction_min": 24,
+      "dark_threshold": 100000,
+      "dark_area": 1,
+      "cells": {
+        "交叉": {
+          "xy": [
+            0,
+            0
+          ],
+          "kind": "交叉口",
+          "samples": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "forbid_dark": true
+        }
+      }
+    }
+  },
+  {
+    "event_id": "cal-甲",
+    "type": "calibration",
+    "object_id": "甲-1",
+    "at": "2026-01-02T20:00:00+08:00",
+    "expected_version": 0,
+    "rule_version": "网络-1",
+    "data": {
+      "start": "2026-01-02T20:00:00+08:00",
+      "end": "2026-01-02T23:59:00+08:00",
+      "instrument": "甲"
+    }
+  },
+  {
+    "event_id": "trial-两点试调",
+    "type": "trial",
+    "object_id": "两点试调",
+    "at": "2026-01-02T20:40:00+08:00",
+    "expected_version": 0,
+    "rule_version": "试调-1",
+    "data": {
+      "zone": "两点路口",
+      "cell": "交叉",
+      "start": "2026-01-02T20:50:00+08:00",
+      "end": "2026-01-02T21:40:00+08:00",
+      "suspicious": [
+        "A",
+        "B",
+        "C"
+      ],
+      "dim": {
+        "lamp": "A",
+        "level": 0
+      },
+      "arrangements": [
+        {
+          "id": "前后P",
+          "slots": [
+            {
+              "id": "降前P",
+              "phase": "before",
+              "xy": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "降后P",
+              "phase": "after",
+              "xy": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "降后PQ",
+          "slots": [
+            {
+              "id": "降后P",
+              "phase": "after",
+              "xy": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "降后Q",
+              "phase": "after",
+              "xy": [
+                1,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "event_id": "read-试测-前后P-降前",
+    "type": "trial_read",
+    "object_id": "试测-前后P-降前",
+    "at": "2026-01-02T20:55:00+08:00",
+    "expected_version": 0,
+    "rule_version": "试调-1",
+    "data": {
+      "trial": "两点试调",
+      "slot": 1,
+      "xy": [
+        0,
+        0
+      ],
+      "value": 36,
+      "calibration": "甲-1",
+      "combination": [
+        [
+          "A",
+          "A@1",
+          1000
+        ],
+        [
+          "B",
+          "B@1",
+          1000
+        ],
+        [
+          "D",
+          "D@1",
+          1000
+        ]
+      ]
+    }
+  },
+  {
+    "event_id": "run-A-降档",
+    "type": "run",
+    "object_id": "A",
+    "at": "2026-01-02T21:00:00+08:00",
+    "expected_version": 1,
+    "rule_version": "网络-1",
+    "data": {
+      "config": "A@1",
+      "generation": 1,
+      "level": 0
+    }
+  },
+  {
+    "event_id": "read-试测-前后P-降后",
+    "type": "trial_read",
+    "object_id": "试测-前后P-降后",
+    "at": "2026-01-02T21:10:00+08:00",
+    "expected_version": 0,
+    "rule_version": "试调-1",
+    "data": {
+      "trial": "两点试调",
+      "slot": 2,
+      "xy": [
+        0,
+        0
+      ],
+      "value": 36,
+      "calibration": "甲-1",
+      "combination": [
+        [
+          "A",
+          "A@1",
+          0
+        ],
+        [
+          "B",
+          "B@1",
+          1000
+        ],
+        [
+          "D",
+          "D@1",
+          1000
+        ]
+      ]
+    }
+  },
+  {
+    "event_id": "run-A-满档恢复",
+    "type": "run",
+    "object_id": "A",
+    "at": "2026-01-02T21:30:00+08:00",
+    "expected_version": 2,
+    "rule_version": "网络-1",
+    "data": {
+      "config": "A@1",
+      "generation": 1,
+      "level": 1000
+    }
+  }
+]
